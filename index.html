@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демо ERP для Pumba Lounge</title>
+<link rel="stylesheet" href="fonts.css">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Интерактивный демо-макет ресторанной ERP для кальянной: главная панель владельца, штаб контроля, финансы, сотрудники, склад табака, касса, кальянный цех с таймером углей, брони, лояльность, отзывы, чек-листы, видеонаблюдение. Тёмный стеклянный интерфейс с фиолетовыми акцентами, как у панели управления ресторанной системой.">
+<style>
+/* VOICE: рабочий продукт, спокойный и точный — как ERP Барвихи в Glass UI.
+   IDEA: ночной лаунж-зал за стеклом: панели как матовое стекло над фиолетовым дымом.
+   PICTURE: живая главная — выручка, зал, кальяны, штаб — в первом экране.
+   COLOUR/TYPE: графит #0d0c11, фиолет Пумбы #9a5cf0, пурпур #d04fc0 точечно; Onest.
+   LAYOUT: плавающий топбар + док-меню групп ERP слева, контент до 1320px. */
+:root{color-scheme:dark;
+ --bg:#0d0c11;--glass:rgba(32,29,40,.66);--solid:#1a1820;--edge:rgba(255,255,255,.08);--edge2:rgba(255,255,255,.14);
+ --v:#9a5cf0;--v2:#c39bff;--m:#d04fc0;--text:#f1eef6;--muted:#a59fb1;--dim:#77727f;
+ --green:#7cc4a0;--amber:#e0b46c;--red:#e57f8d;--blue:#8fb0d8;--r:20px;--rc:12px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:15px/1.5 Onest,system-ui,sans-serif;color:var(--text);overflow-x:clip;
+ background:radial-gradient(ellipse at 8% 0%,#9a5cf022,transparent 40%),radial-gradient(ellipse at 96% 12%,#d04fc014,transparent 42%),radial-gradient(ellipse at 50% 100%,#9a5cf010,transparent 55%),var(--bg);background-attachment:fixed;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.demo{font-size:12px;color:var(--muted);text-align:center;padding:6px 12px;border-bottom:1px solid var(--edge)}
+.demo b{color:var(--v2);font-weight:600}
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);gap:16px;padding:14px 16px 32px;max-width:1640px;margin:0 auto}
+.side{position:sticky;top:14px;align-self:start;height:calc(100vh - 60px);overflow:auto;border:1px solid var(--edge);border-radius:22px;
+ background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 25%),rgba(18,17,23,.94);padding:14px 10px;scrollbar-width:thin}
+.brand{display:flex;gap:11px;align-items:center;padding:4px 8px 14px;border-bottom:1px solid var(--edge);margin-bottom:10px}
+.logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:19px;
+ background:linear-gradient(135deg,var(--v),var(--m));box-shadow:0 6px 18px #9a5cf040}
+.brand b{display:block;font-size:15px}.brand small{color:var(--dim);font-size:12px}
+.grp>button,.lnk{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:var(--rc);color:var(--muted);text-align:left;font-size:14px}
+.grp>button:hover,.lnk:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.grp>button .chev{margin-left:auto;transition:.2s;opacity:.6}
+.grp.open>button .chev{transform:rotate(90deg)}
+.grp .items{display:none;padding:2px 0 6px 30px}
+.grp.open .items{display:block}
+.items .lnk{font-size:13px;padding:6px 10px}
+.lnk.on{background:rgba(154,92,240,.16);color:var(--text);box-shadow:inset 2px 0 0 var(--v)}
+.grp.hot>button{color:var(--text)}
+.ico{width:17px;height:17px;flex:none;stroke-width:1.8}
+.cnt{margin-left:auto;font-size:11px;background:var(--m);color:#fff;border-radius:9px;padding:0 6px;font-weight:600}
+.top{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--edge);border-radius:20px;margin-bottom:18px;
+ background:linear-gradient(145deg,rgba(255,255,255,.04),transparent 45%),rgba(22,20,28,.9);box-shadow:inset 0 1px 0 #ffffff07,0 12px 32px #00000030}
+.crumb{color:var(--dim);font-size:13px}.crumb b{color:var(--text);font-weight:500}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--edge);border-radius:var(--rc);padding:7px 12px;color:var(--dim);font-size:13px;width:min(320px,30vw)}
+.pt{display:flex;align-items:center;gap:8px;border:1px solid var(--edge);border-radius:var(--rc);padding:6px 10px;font-size:13px;background:rgba(255,255,255,.03)}
+.iconbtn{position:relative;width:36px;height:36px;border-radius:11px;border:1px solid var(--edge);background:rgba(255,255,255,.03);display:grid;place-items:center}
+.iconbtn .pip{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--m)}
+.ava{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3a2f52,#5d3f8a);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+h1{font-size:30px;line-height:1.1;margin:0 0 4px;font-weight:600;letter-spacing:-.3px;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 20px}
+.g{display:grid;gap:14px}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.c21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.p{background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 40%),var(--glass);border:1px solid var(--edge);border-radius:var(--r);padding:18px;
+ box-shadow:inset 0 1px 0 #ffffff08,0 14px 34px #0000002a;backdrop-filter:blur(14px)}
+.p h3{margin:0 0 14px;font-size:14px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:8px}
+.p h3 .r{margin-left:auto}
+.kpi .l{color:var(--muted);font-size:13px;display:flex;gap:7px;align-items:center}
+.kpi .v{font-size:clamp(22px,2.2vw,30px);font-weight:600;margin:6px 0 2px;white-space:nowrap}
+.kpi .d{font-size:12.5px;color:var(--dim)}
+.up{color:var(--green)}.dn{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--edge);text-align:left;vertical-align:middle}
+th{color:var(--dim);font-weight:500;font-size:12.5px}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:9px;font-size:12px;font-weight:500;white-space:nowrap}
+.ok{background:#7cc4a01f;color:var(--green)}.wa{background:#e0b46c1f;color:var(--amber)}.bad{background:#e57f8d1f;color:var(--red)}.vio{background:#9a5cf026;color:var(--v2)}.gr{background:rgba(255,255,255,.06);color:var(--muted)}
+.btn{border:0;border-radius:var(--rc);padding:9px 14px;background:linear-gradient(135deg,var(--v),#7c3fd6);color:#fff;font-weight:500;font-size:14px;display:inline-flex;gap:7px;align-items:center;min-height:38px}
+.btn:hover{filter:brightness(1.1)}
+.btn.gh{background:rgba(255,255,255,.04);border:1px solid var(--edge2);color:var(--text)}
+.btn.sm{padding:5px 10px;font-size:12.5px;min-height:30px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.feed>div{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--edge);align-items:flex-start}
+.feed>div:last-child{border:0}
+.feed .t{font-size:14px}.feed .s{font-size:12.5px;color:var(--dim);margin-top:2px}
+.dot{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}
+.meter{height:7px;background:rgba(255,255,255,.07);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--v),var(--m))}
+.fig{position:relative;height:250px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hbar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+.hall{position:relative;height:390px;border-radius:16px;border:1px solid var(--edge);background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.022) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(255,255,255,.022) 31px 32px),rgba(10,9,14,.6);overflow:hidden}
+.hall.mini{height:250px}
+.zl{position:absolute;font-size:11.5px;color:var(--dim)}
+.tb{position:absolute;border-radius:14px;border:1px solid var(--edge2);background:rgba(40,36,50,.8);padding:8px 10px;cursor:pointer;transition:.15s;font-size:12px;overflow:hidden}
+.tb b{font-size:13px;display:block}.tb small{color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb.busy{border-color:#9a5cf0aa;background:linear-gradient(145deg,#9a5cf030,#1e1a2a)}
+.tb.alert{border-color:var(--red);box-shadow:0 0 18px #e57f8d40}
+.tb:hover{transform:translateY(-1px)}
+.mini .tb small:nth-of-type(n+2){display:none}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--edge);background:rgba(255,255,255,.03);border-radius:11px;padding:7px 13px;font-size:13.5px;color:var(--muted)}
+.tabs button.on{background:rgba(154,92,240,.18);border-color:#9a5cf066;color:var(--text)}
+.kds{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tk{border-radius:16px;border:1px solid var(--edge);background:var(--glass);padding:14px;border-top:3px solid var(--v)}
+.tk.late{border-top-color:var(--red)}.tk.bar{border-top-color:var(--blue)}.tk.kit{border-top-color:var(--amber)}
+.tk .h{display:flex;justify-content:space-between;color:var(--dim);font-size:12.5px}
+.tk h4{margin:7px 0 6px;font-size:16px;font-weight:600}
+.pos{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mi{border:1px solid var(--edge);border-radius:14px;background:rgba(255,255,255,.03);padding:12px;text-align:left;min-height:86px;display:flex;flex-direction:column;justify-content:space-between}
+.mi:hover{border-color:#9a5cf088;background:#9a5cf014}
+.mi b{font-weight:500;font-size:13.5px}.mi span{color:var(--v2);font-weight:600}
+.wk{display:grid;grid-template-columns:140px repeat(7,minmax(0,1fr));gap:4px;font-size:12.5px}
+.wk div{padding:7px 6px;border-radius:9px;background:rgba(255,255,255,.03);text-align:center}
+.wk .hd{background:none;color:var(--dim)}.wk .nm{text-align:left;background:none}
+.wk .sh{background:#9a5cf02a;color:var(--v2)}.wk .of{color:var(--dim)}
+.chat{display:grid;grid-template-columns:260px minmax(0,1fr);height:520px;padding:0;overflow:hidden}
+.chat .ls{border-right:1px solid var(--edge);overflow:auto}
+.chat .ls div{padding:12px 14px;border-bottom:1px solid var(--edge);font-size:13.5px}
+.chat .ls div.on{background:#9a5cf01c}
+.ms{display:flex;flex-direction:column;gap:10px;padding:16px;overflow:auto}
+.bub{max-width:70%;padding:9px 13px;border-radius:14px;background:rgba(255,255,255,.06);font-size:14px}
+.bub.me{align-self:flex-end;background:#9a5cf03a}
+.bub small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:2px}
+.cam{aspect-ratio:16/9;border-radius:14px;border:1px solid var(--edge);background:linear-gradient(160deg,#1d1a26,#0e0d12);position:relative;overflow:hidden}
+.cam span{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--muted)}
+.cam i{position:absolute;right:10px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.cam svg{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.modal{position:fixed;inset:0;background:#05040899;backdrop-filter:blur(4px);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}
+.modal .p{width:min(480px,100%);background:var(--solid)}
+.toast{position:fixed;right:20px;bottom:20px;z-index:30;padding:11px 16px;border-radius:14px;background:var(--solid);border:1px solid #9a5cf077;opacity:0;transform:translateY(8px);transition:.25s;font-size:14px}
+.toast.on{opacity:1;transform:none}
+.note{font-size:12.5px;color:var(--dim);margin-top:10px}
+.burger{display:none}
+input[type=checkbox]{accent-color:var(--v);width:16px;height:16px}
+@media (max-width:1180px){.c5{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.c21,.pos{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding:10px}.side{position:fixed;inset:10px auto 10px 10px;width:280px;z-index:15;transform:translateX(-110%);transition:.25s;height:auto}
+ .side.open{transform:none}.burger{display:grid}.search{display:none}.c3,.c2{grid-template-columns:minmax(0,1fr)}.chat{grid-template-columns:minmax(0,1fr)}.chat .ls{display:none}}
+@media (max-width:600px){.c5,.c4{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:24px}.pt{display:none}.wk{grid-template-columns:90px repeat(7,minmax(0,1fr));font-size:11px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo"><b>Демо</b> ERP Barvikha, настроенная под Pumba Lounge. Не официальный ресурс заведения. Меню, зоны и адрес — из открытых источников; выручка, сотрудники и остатки условные.</div>
+<div class="shell">
+ <aside class="side" id="side">
+  <div class="brand"><div class="logo">P</div><div><b>Pumba ERP</b><small>Итальянская, 14/16</small></div></div>
+  <nav id="nav"></nav>
+ </aside>
+ <div>
+  <header class="top">
+   <button class="iconbtn burger" id="burger" aria-label="Меню"><i data-lucide="menu" class="ico"></i></button>
+   <div class="crumb" id="crumb"></div>
+   <div class="search"><i data-lucide="search" class="ico"></i>Поиск по ERP</div>
+   <div class="pt"><i data-lucide="map-pin" class="ico"></i>Pumba · Центр</div>
+   <button class="iconbtn" aria-label="Уведомления" onclick="go('shtab')"><i data-lucide="bell" class="ico"></i><span class="pip"></span></button>
+   <div class="ava">ВЛ</div>
+  </header>
+  <main id="main"></main>
+ </div>
+</div>
+<div class="modal" id="modal"><div class="p" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<script src="lucide.min.js"></script>
+<script>
+{
+// ================= ДАННЫЕ =================
+// Кальянная карта, добавки, чай, бар, кухня — из опубликованного меню Pumba (цены могут быть устаревшими).
+const HOOKAH=[{c:'1 категория',b:'Al Fakher / Serbetli / Adalya',p:600},{c:'2 категория',b:'Nakhla / Сарма / Afzal',p:800},{c:'3 категория',b:'Darkside / Северный / Enigma / Spectrum / Duft',p:1150},{c:'4 категория',b:'Tangiers',p:1250},{c:'Замена чаши',b:'1–3 категории',p:590}];
+const ADD=[['D-mini (крепость)',100],['Dokha',200],['Чаша апельсин / яблоко',200],['Чаша грейпфрут',350],['Чаша ананас',400],['В колбу молоко',200],['В колбу сок',200],['В колбу вино',250],['Лёд',50]];
+const TEA=[['Чёрный чай 500 мл',250],['Зелёный чай 500 мл',250],['Улун 500 мл',250],['Пуэр 500 мл',250],['Фирменный чай Пумба',250],['Облепиховый с мёдом',320],['Ягодный с чёрной смородиной',350]];
+const BAR=[['Krusovice 500 мл',150],['Bud 500 мл',180],['Сидр 500 мл',180],['Вино домашнее 150 мл',150],['Абрау-Дюрсо 750 мл',1200],['Домашний лимонад',350]];
+const FOOD=[['Фисташки',300],['Пицца',390],['Пита с окороком',200],['Медовик',190],['Брауни',150],['Пивная тарелка',200]];
+const M=60000,NOW=Date.now();
+const STAFF=[
+ {n:'Артём Волков',r:'Главный кальянщик',ph:'+7 9•• •••-12-40',st:'на смене',in:'15:52',h:168,hk:412,pay:68400},
+ {n:'Денис Орлов',r:'Кальянщик',ph:'+7 9•• •••-55-07',st:'на смене',in:'15:58',h:156,hk:371,pay:57390},
+ {n:'Кира Лебедева',r:'Кальянщик',ph:'+7 9•• •••-31-18',st:'опоздала',in:'16:07',h:142,hk:318,pay:50120},
+ {n:'Марк Соколов',r:'Помощник кальянщика',ph:'+7 9•• •••-08-63',st:'с 20:00',in:'—',h:120,hk:96,pay:31640},
+ {n:'Алина Кравец',r:'Хостес / бар',ph:'+7 9•• •••-77-25',st:'на смене',in:'15:49',h:150,hk:0,pay:42000},
+ {n:'Ольга Миронова',r:'Управляющий',ph:'+7 9•• •••-40-91',st:'на смене',in:'15:30',h:176,hk:0,pay:85000},
+ {n:'Игорь Белов',r:'Бармен',ph:'+7 9•• •••-63-02',st:'выходной',in:'—',h:132,hk:0,pay:39600},
+];
+const TABLES=[
+ {id:'Л1',z:'Лаунж',x:3,y:12,w:17,h:22},{id:'Л2',z:'Лаунж',x:22,y:12,w:17,h:22},{id:'Л3',z:'Лаунж',x:41,y:12,w:17,h:22},
+ {id:'Л4',z:'Лаунж',x:3,y:38,w:17,h:22},{id:'Л5',z:'Лаунж',x:22,y:38,w:17,h:22},
+ {id:'PS',z:'PlayStation 4',x:62,y:12,w:35,h:48},
+ {id:'А1',z:'Альков',x:3,y:71,w:20,h:25},{id:'А2',z:'Альков',x:25,y:71,w:20,h:25},{id:'А3',z:'Альков',x:47,y:71,w:20,h:25},
+ {id:'Бар',z:'Стойка',x:70,y:71,w:27,h:25}];
+const S={
+ 'Л1':{g:3,hk:'Darkside · мята',cat:3,ms:'Артём',t0:NOW-52*M,co:NOW-24*M,cn:2,bill:3850},
+ 'Л3':{g:2,hk:'Al Fakher · виноград',cat:1,ms:'Кира',t0:NOW-18*M,co:NOW-18*M,cn:0,bill:1350},
+ 'PS':{g:4,hk:'Tangiers + Dokha',cat:4,ms:'Денис',t0:NOW-95*M,co:NOW-31*M,cn:3,bill:5600},
+ 'А1':{g:2,hk:'Nakhla · ананасовая чаша',cat:2,ms:'Кира',t0:NOW-40*M,co:NOW-13*M,cn:1,bill:2450},
+ 'А3':{g:2,hk:'Северный · ягоды',cat:3,ms:'Артём',t0:NOW-8*M,co:null,cn:0,bill:1150,wait:true},
+};
+const REV30=[61,58,64,72,118,131,96,63,60,66,71,124,139,101,59,62,68,74,127,142,99,64,61,69,77,133,151,104,66,84];
+const HOURS=[[13,2],[14,3],[15,4],[16,6],[17,9],[18,11],[19,14],[20,17],[21,19],[22,18],[23,15],[0,11],[1,8],[2,4]];
+const STOCK=[{b:'Al Fakher',c:1,l:1180,u:95,pr:3.1},{b:'Adalya',c:1,l:640,u:70,pr:3.4},{b:'Serbetli',c:1,l:820,u:38,pr:3.2},{b:'Nakhla',c:2,l:410,u:40,pr:4.5},{b:'Сарма',c:2,l:960,u:34,pr:4.1},{b:'Darkside',c:3,l:220,u:88,pr:7},{b:'Северный',c:3,l:530,u:41,pr:6.6},{b:'Enigma',c:3,l:300,u:19,pr:7.4},{b:'Tangiers',c:4,l:160,u:22,pr:9.8},{b:'Угли кокосовые, кг',c:0,l:14,u:3.1,pr:420,un:'кг'}];
+const QUEST=[
+ {n:41,st:'wa',s:'ждёт ответа',w:'Главный кальянщик',t:'Отчёт по кальянам за 10.12 — 34 шт, в кассе 31. Объясните разницу в 3 кальяна или внесите их в кассу.',due:'до 14:00'},
+ {n:40,st:'ok',s:'закрыт',w:'Управляющий',t:'Наличные по смене 09.12 меньше чеков на 1 200 ₽. Ответ: возврат гостю, чек перебит — подтверждено по кассе.'},
+ {n:39,st:'bad',s:'у владельца',w:'Управляющий',t:'Нет отчёта «Закрытие кассовой смены» за 08.12. Срок прошёл — вопрос поднят владельцу, штраф 500 ₽.'},
+ {n:38,st:'ok',s:'закрыт',w:'Хостес',t:'В брони 7 посадок, открыто 5 столов. Ответ: 2 компании ушли, не заказав. Принято.'},
+ {n:37,st:'ok',s:'закрыт',w:'Главный кальянщик',t:'Новая позиция «Чаша грейпфрут» продаётся без ставки мотивации. Ставка добавлена.'},
+];
+const REVIEWS=[
+ {s:'Яндекс',r:5,a:'2 дня назад',t:'Кальян вкусный и держится долго, зоны со шторками — топ.',st:'ok',ss:'ответ опубликован'},
+ {s:'2ГИС',r:3,a:'вчера',t:'В пятницу долго ждали замену углей, хотя сам кальян хороший.',st:'wa',ss:'черновик ИИ готов'},
+ {s:'Google',r:5,a:'4 дня назад',t:'Отличное место в центре, есть приставка и настолки.',st:'ok',ss:'ответ опубликован'},
+ {s:'Яндекс',r:4,a:'неделю назад',t:'Уютно, но в субботу ночью было шумно у PS-зоны.',st:'ok',ss:'ответ опубликован'},
+];
+
+// ================= МЕНЮ ERP (структура как в ERP Barvikha) =================
+const NAV=[
+ {i:'layout-dashboard',l:'Главная',r:'home'},
+ {i:'shield-alert',l:'Штаб контроля',hot:1,cnt:2,items:[['Вопросы','shtab'],['Ежедневные сверки','shtab-checks'],['Служба безопасности','shtab-sb'],['Поручения','shtab-tasks']]},
+ {i:'wallet',l:'Финансы',items:[['Дашборд','finance'],['Выручка','finance-revenue'],['Маржинальность','finance-margin'],['Отчёты','finance-reports'],['Кассовые смены','finance-shifts'],['Текущие расходы','finance-expenses'],['Устройства ККТ','finance-kkt'],['Коммуналка','utilities']]},
+ {i:'users',l:'Сотрудники',items:[['Сотрудники','hr'],['График','hr-schedule'],['Терминал смен','hr-kiosk'],['Зарплата','hr-payroll'],['Схемы оплаты','hr-schemes'],['Штрафы / премии','hr-penalties']]},
+ {i:'package',l:'Склад',items:[['Остатки','stock'],['Списания и перемещения','stock-docs'],['Поставщики','stock-suppliers'],['Закупки','stock-purchases'],['Накладные','stock-invoices'],['Техкарты','stock-tech']]},
+ {i:'monitor-smartphone',l:'Касса (POS)',items:[['Терминал','pos'],['Мобильный официант','pos-mobile'],['Цеха: кальян / бар / кухня','kds'],['Онлайн-заказы','pos-online'],['Чеки','pos-receipts'],['Смены ККТ','pos-shifts']]},
+ {i:'armchair',l:'Бронь и зал',items:[['Схема зала','hall'],['Бронирования','hall-res'],['Лист ожидания','hall-wait'],['Аналитика зала','hall-stats']]},
+ {i:'book-open',l:'Меню',items:[['Кальянная карта','menu'],['Бар, чай, кухня','menu-bar']]},
+ {i:'heart',l:'Лояльность',items:[['Гости','guests'],['Карты и уровни','loyalty-cards'],['Сегменты','cdp-seg'],['Кампании','cdp-camp']]},
+ {i:'star',l:'Репутация',items:[['Обзор','rep'],['Отзывы','rep-reviews'],['Шаблоны ответов','rep-templates']]},
+ {i:'list-checks',l:'Чек-листы',items:[['Мои чек-листы','check'],['Проверки','check-insp'],['Шаблоны','check-tpl']]},
+ {i:'graduation-cap',l:'Онлайн-школа',items:[['Курсы','school'],['Аттестации','school-att']]},
+ {i:'video',l:'Видеонаблюдение',items:[['Камеры','cams'],['События ИИ','cams-events']]},
+ {i:'message-circle',l:'Мессенджер',r:'chat'},
+ {i:'sparkles',l:'ИИ-ассистент',r:'ai'},
+ {i:'clipboard-check',l:'Задачи',r:'tasks'},
+ {i:'file-text',l:'Документы',r:'docs'},
+ {i:'lock',l:'Безопасность',items:[['История изменений','sec-audit'],['Выгрузки и скачивания','sec-export'],['База паролей','sec-vault'],['Доступы','sec-access']]},
+ {i:'settings',l:'Настройки',items:[['Заведение','set-venue'],['Юрлица','set-legal'],['Интеграции','set-int']]},
+];
+
+// ================= УТИЛИТЫ =================
+const $=s=>document.querySelector(s);
+const rub=n=>typeof n==='number'?n.toLocaleString('ru-RU')+' ₽':n;
+const mn=t=>Math.max(0,Math.floor((Date.now()-t)/M));
+const ic=(n,cls='ico')=>`<i data-lucide="${n}" class="${cls}"></i>`;
+const P=(title,body,icn='')=>`<section class="p">${title?`<h3>${icn?ic(icn):''}${title}</h3>`:''}${body}</section>`;
+const K=(l,v,d='',icn='')=>`<section class="p kpi"><div class="l">${icn?ic(icn):''}${l}</div><div class="v">${v}</div><div class="d">${d}</div></section>`;
+const T=(cols,rows)=>`<div class="tw"><table><tr>${cols.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${cols[i][1]||''}">${v}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const chip=(t,k='gr')=>`<span class="chip ${k}">${t}</span>`;
+const H=(t,l)=>`<h1>${t}</h1><p class="lead">${l}</p>`;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)}
+function icons(){if(window.lucide)lucide.createIcons()}
+function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on');icons()}
+function closeM(){$('#modal').classList.remove('on')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+window.closeM=closeM;window.toast=toast;
+const hbars=(rows,fmt=v=>v)=>{const mx=Math.max(...rows.map(r=>r[1]));return rows.map(r=>`<div class="hbar"><span>${r[0]}</span><div class="meter"><i style="width:${r[1]/mx*100}%"></i></div><b style="font-weight:500">${fmt(r[1])}</b></div>`).join('')};
+const OBS=[];
+function lineChart(el,data){
+ const draw=()=>{const W=el.clientWidth,Hh=el.clientHeight;if(!W)return;const pl=40,pr=10,pt=24,pb=26;const mx=Math.ceil(Math.max(...data)/40)*40;
+  const x=i=>pl+i*(W-pl-pr)/(data.length-1),y=v=>pt+(Hh-pt-pb)*(1-v/mx);
+  const pts=data.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  let g='';for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${pl-8}" y="${y(v)+4}" fill="#77727f" font-size="11" text-anchor="end">${v}</text>`}
+  const step=W<520?7:5;let lb='';data.forEach((v,i)=>{if(i%step===0||i===data.length-1){const d=new Date(Date.now()-(data.length-1-i)*864e5);lb+=`<text x="${x(i)}" y="${Hh-6}" fill="#77727f" font-size="11" text-anchor="middle">${d.getDate()}.${String(d.getMonth()+1).padStart(2,'0')}</text>`}});
+  const li=data.length-1;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}"><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9a5cf0" stop-opacity=".45"/><stop offset="1" stop-color="#9a5cf0" stop-opacity="0"/></linearGradient></defs>${g}<polygon points="${pl},${y(0)} ${pts} ${x(li)},${y(0)}" fill="url(#lg)"/><polyline points="${pts}" fill="none" stroke="#b884ff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${x(li)}" cy="${y(data[li])}" r="5" fill="#d04fc0" stroke="#0d0c11" stroke-width="2"/><text x="${x(li)-10}" y="${y(data[li])-10}" fill="#f1eef6" font-size="12" text-anchor="end">сегодня ${data[li]}</text>${lb}</svg>`};
+ const ro=new ResizeObserver(draw);ro.observe(el);OBS.push(ro);draw();
+}
+function colChart(el,rows){
+ const draw=()=>{const W=el.clientWidth,Hh=el.clientHeight;if(!W)return;const pb=22,mx=Math.max(...rows.map(r=>r[1]));const bw=W/rows.length;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}">${rows.map((r,i)=>{const h=(Hh-pb-16)*r[1]/mx;return `<rect x="${i*bw+bw*.18}" y="${Hh-pb-h}" width="${bw*.64}" height="${h}" rx="4" fill="${r[1]===mx?'#d04fc0':'#8a52e0'}"/>${W>420||i%2===0?`<text x="${i*bw+bw/2}" y="${Hh-6}" fill="#77727f" font-size="11" text-anchor="middle">${r[0]}</text>`:''}`}).join('')}</svg>`};
+ const ro=new ResizeObserver(draw);ro.observe(el);OBS.push(ro);draw();
+}
+
+// ================= ЗАЛ =================
+function hallHTML(mini){
+ return `<div class="hall ${mini?'mini':''}">
+ <span class="zl" style="left:3%;top:3%">Лаунж-зона</span><span class="zl" style="left:62%;top:3%">Зона PlayStation</span><span class="zl" style="left:3%;top:63%">Лежачие альковы со шторками</span>
+ ${TABLES.map(t=>{const s=S[t.id];const al=s&&((s.co&&mn(s.co)>25)||(s.wait&&mn(s.t0)>5));
+  return `<div class="tb ${s?'busy':''} ${al?'alert':''}" style="left:${t.x}%;top:${t.y}%;width:${t.w}%;height:${t.h}%" data-t="${t.id}"><b>${t.id}</b>${s?`<small>${s.wait?'⏳ ждёт '+mn(s.t0)+' мин':'🔥 угли '+mn(s.co)+' мин'}</small><small>${s.g} гост. · ${rub(s.bill)}</small><small>${s.ms}</small>`:`<small>свободен</small>`}</div>`}).join('')}</div>`}
+function bindHall(){document.querySelectorAll('.tb').forEach(e=>e.onclick=()=>tableM(e.dataset.t))}
+function tableM(id){const s=S[id],t=TABLES.find(x=>x.id===id);
+ if(!s)return modal(`<h3>${ic('armchair')}Стол ${id} · ${t.z}</h3><p class="lead" style="margin-bottom:12px">Свободен. Открыть стол с кальяном:</p><div class="row">${HOOKAH.slice(0,4).map((h,i)=>`<button class="btn sm" onclick="openT('${id}',${i})">${h.c} · ${rub(h.p)}</button>`).join('')}</div>`);
+ modal(`<h3>${ic('armchair')}Стол ${id} · ${t.z}</h3>${T([[''],['','n']],[['Гостей',s.g],['Кальян',s.hk+' · '+s.cat+' кат.'],['Мастер',s.ms],['Сидят',mn(s.t0)+' мин'],['Угли',s.co?mn(s.co)+' мин назад, замен '+s.cn:'ещё не подан'],['<b>Счёт</b>','<b>'+rub(s.bill)+'</b>']])}
+ <div class="row" style="margin-top:14px">${s.wait?`<button class="btn" onclick="serve('${id}')">${ic('check')}Кальян подан</button>`:`<button class="btn" onclick="coal('${id}')">${ic('flame')}Угли заменены</button>`}<button class="btn gh" onclick="bowl('${id}')">Замена чаши +590 ₽</button><button class="btn gh" onclick="closeT('${id}')">Закрыть счёт</button></div>`)}
+window.coal=id=>{const s=S[id];s.co=Date.now();s.cn++;closeM();toast(`Стол ${id}: угли заменены — ${s.ms}`);render()};
+window.serve=id=>{const s=S[id];s.wait=false;s.co=Date.now();closeM();toast(`Стол ${id}: кальян подан`);render()};
+window.bowl=id=>{const s=S[id];s.bill+=590;s.co=Date.now();s.cn++;closeM();toast(`Стол ${id}: замена чаши +590 ₽`);render()};
+window.openT=(id,i)=>{S[id]={g:2,hk:HOOKAH[i].b.split(' / ')[0],cat:i+1,ms:['Артём','Денис','Кира'][i%3],t0:Date.now(),co:null,cn:0,bill:HOOKAH[i].p,wait:true};closeM();toast(`Стол ${id} открыт — заказ ушёл в кальянный цех`);render()};
+window.closeT=id=>{const b=S[id].bill;delete S[id];closeM();toast(`Стол ${id}: счёт ${rub(b)} закрыт, чек пробит`);render()};
+const busy=()=>Object.keys(S).length, guestsIn=()=>Object.values(S).reduce((a,s)=>a+s.g,0);
+const alerts=()=>Object.entries(S).filter(([k,s])=>(s.co&&mn(s.co)>25)||(s.wait&&mn(s.t0)>5));
+
+// ================= ЭКРАНЫ =================
+const R={};
+R.home=()=>`${H('Добрый вечер, Владимир','Pumba Lounge · '+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+' · сегодня до 03:00')}
+ <div class="g c5">
+  ${K('Выручка сегодня',rub(84350),'<span class="up">▲ 12%</span> к '+['прошлому воскресенью','прошлому понедельнику','прошлому вторнику','прошлой среде','прошлому четвергу','прошлой пятнице','прошлой субботе'][new Date().getDay()],'wallet')}
+  ${K('Кальянов',58,'<span class="up">▲ 6</span> к норме дня','flame')}
+  ${K('Средний чек',rub(1940),'<span class="dn">▼ 3%</span> к неделе','receipt')}
+  ${K('Гостей в зале',guestsIn(),busy()+' из '+TABLES.length+' столов','armchair')}
+  ${K('Вопросы штаба','2','1 ждёт ответа · 1 у владельца','shield-alert')}
+ </div>
+ <div class="g c21" style="margin-top:14px">
+  ${P('Выручка за 30 дней, тыс. ₽','<div class="fig" id="rev"></div>','trending-up')}
+  ${P('Требует внимания',`<div class="feed">
+   ${alerts().map(([k,s])=>`<div><span class="dot bad">${ic('flame')}</span><div><div class="t">Стол ${k}: ${s.wait?'ждёт кальян '+mn(s.t0)+' мин':'угли '+mn(s.co)+' мин без замены'}</div><div class="s">Мастер: ${s.ms}</div></div></div>`).join('')}
+   <div><span class="dot wa">${ic('shield-alert')}</span><div><div class="t">№41: отчёт по кальянам не сходится с кассой на 3 шт</div><div class="s">Штаб · главный кальянщик · ответ до 14:00</div></div></div>
+   <div><span class="dot wa">${ic('package')}</span><div><div class="t">Tangiers и Darkside — остатка на 2–7 дней</div><div class="s">Склад · заявка поставщику готова</div></div></div>
+   <div><span class="dot vio">${ic('star')}</span><div><div class="t">Отзыв 3★ на 2ГИС про замену углей</div><div class="s">Репутация · черновик ответа ИИ готов</div></div></div>
+   <div><span class="dot gr">${ic('video')}</span><div><div class="t">Камера «Бар»: телефон в руках у бармена 6 мин</div><div class="s">ИИ-видеоконтроль · 21:14</div></div></div>
+  </div>`,'bell')}
+ </div>
+ <div class="g c21" style="margin-top:14px">
+  ${P('Зал сейчас <span class="r"><button class="btn gh sm" onclick="go(\'hall\')">Открыть схему</button></span>',hallHTML(true),'armchair')}
+  ${P('Смена сейчас',T([['Сотрудник'],['Пришёл','n']],STAFF.filter(s=>s.in!=='—').map(s=>[`${s.n.split(' ')[0]}<div class="note" style="margin:0">${s.r}</div>`,s.st==='опоздала'?chip(s.in+' · +7 мин','wa'):s.in])),'users')}
+ </div>
+ <div class="g c4" style="margin-top:14px">
+  ${P('Кальяны по категориям',hbars([['1 кат.',21],['2 кат.',15],['3 кат.',17],['4 кат.',5]],v=>v+' шт'),'flame')}
+  ${P('Брони на вечер',T([['Время'],['Гость'],['Зона']],[['20:00','Михаил, 4','PS'],['21:30','Анна, 2','Альков'],['22:00','ДР, 8','Лаунж'],['23:30','Илья, 3','Лаунж']]),'calendar-check')}
+  ${P('Чек-лист открытия','<div class="row" style="justify-content:space-between"><b style="font-size:28px">4/5</b>'+chip('пульты PS4 не заряжены','wa')+'</div><div class="meter" style="margin-top:12px"><i style="width:80%"></i></div><p class="note">Закрыла Алина в 15:58</p>','list-checks')}
+  ${P('Рейтинг',`<div class="row" style="justify-content:space-between"><b style="font-size:28px">4.8</b><span style="color:var(--amber)">★★★★★</span></div>${hbars([['Яндекс',4.9],['2ГИС',4.7],['Google',4.8]])}`,'star')}
+ </div>`;
+R.home.after=()=>{lineChart($('#rev'),REV30);bindHall()};
+
+R.shtab=()=>`${H('Штаб контроля','Каждое утро штаб сверяет кассу, отчёты смены из чатов, брони и банк. По каждой находке он задаёт вопрос ответственному и держит его до ответа.')}
+ <div class="g c4">${K('Вопросов за неделю',12,'','help-circle')}${K('Закрыто',`<span class="up">10</span>`,'в среднем за 3 ч 40 мин','check-circle')}${K('У владельца',`<span class="dn">1</span>`,'просрочка ответа','alert-triangle')}${K('Найдено денег',rub(14600),'за декабрь','coins')}</div>
+ <div class="g c21" style="margin-top:14px">
+  ${P('Вопросы ответственным',`<div class="feed">${QUEST.map(q=>`<div><span class="dot vio" style="font-weight:600;font-size:12px">№${q.n}</span><div style="flex:1"><div class="row">${chip(q.s,q.st)}<span class="s" style="margin:0">${q.w}${q.due?' · '+q.due:''}</span></div><div class="t" style="margin-top:5px">${q.t}</div>${q.st==='wa'?`<div class="row" style="margin-top:8px"><button class="btn sm" onclick="toast('Отмечено: исправлено в кассе. Штаб перепроверит утром')">Исправил в кассе</button><button class="btn gh sm" onclick="toast('Ответ отправлен в штаб')">Есть объяснение</button></div>`:''}</div></div>`).join('')}</div>`,'message-square-warning')}
+  ${P('Как идёт вопрос',`<div class="feed">${[['search','Находка в сверке','утро, по данным за вчера'],['send','Вопрос ответственному','в чат точки, с цифрами'],['bot','Разбор ответа ИИ','принято / уточнить'],['bell-ring','Напоминание','если нет ответа к сроку'],['arrow-up','Эскалация и штраф','управляющий → владелец'],['refresh-cw','Перепроверка','закрывает сам, если исправили']].map(s=>`<div><span class="dot vio">${ic(s[0])}</span><div><div class="t">${s[1]}</div><div class="s">${s[2]}</div></div></div>`).join('')}</div>`,'git-branch')}
+ </div>`;
+R['shtab-checks']=()=>`${H('Ежедневные сверки','11 проверок каждое утро по данным за вчера. Всё, что не сходится, становится вопросом с номером.')}
+ ${P('',T([['Проверка'],['Что ловит'],['Кому'],['Вчера']],[
+ ['Отчёт мастера по кальянам ↔ касса','Кальяны, забитые, но не пробитые','Главный кальянщик',chip('−3 шт','bad')],
+ ['Падение кальянной выручки','Ниже 55% нормы этого дня недели','Главный кальянщик',chip('норма','ok')],
+ ['Итог смены ↔ чеки','Безнал, наличные, количество','Управляющий',chip('сходится','ok')],
+ ['Таблица выручки ↔ касса','Разница от 100 ₽, «переносы» между днями','Управляющий',chip('сходится','ok')],
+ ['Касса замолчала','Нет чеков больше 20 часов','Управляющий',chip('норма','ok')],
+ ['Обязательные отчёты смены','Итоги, чаевые, закрытие кассы, кальяны','Управляющий',chip('нет закрытия кассы','wa')],
+ ['Изъятия из кассы ↔ расходы','Взяли наличные, в расходах меньше','Управляющий',chip('сходится','ok')],
+ ['Блогеры','Депозит не совпадает с чеком стола','Управляющий',chip('нет визитов','gr')],
+ ['Брони ↔ открытые столы','Посадки в брони без открытого стола','Хостес',chip('сходится','ok')],
+ ['Стоп-лист бара','Позиция пропала из продаж без «стопа»','Бармен',chip('норма','ok')],
+ ['Мотивация','Новые позиции без ставки мастера','Главный кальянщик',chip('норма','ok')]]))}`;
+R['shtab-sb']=()=>`${H('Служба безопасности','Раз в день смотрит 30 дней назад и ищет закономерности. Доклад видит только владелец, в рабочие чаты он не уходит.')}
+ <div class="g c3">${[['percent','Скидки сотрудника','Доля скидок у мастера «Б» в 3,4 раза выше медианы точки','wa','держится'],['circle-slash','Позиции по 0 ₽','17 «замен чаши» по 0 ₽ на одного сотрудника за месяц','bad','новое'],['undo-2','Возвраты','3 возврата по одному кассиру за неделю, все после 02:00','wa','держится'],['id-card','Клиентский код','Карта гостя: 18 чеков со скидкой за месяц','wa','новое'],['banknote','Инкассация','Взносов меньше 10% наличной выручки','ok','в норме']].map(x=>P(x[1],`<p style="margin:0 0 10px">${x[2]}</p>${chip(x[4],x[3])}`,x[0])).join('')}</div>`;
+R['shtab-tasks']=()=>`${H('Поручения','Руководитель пишет поручение в чат обычным текстом — штаб сам находит исполнителя и срок, напоминает и эскалирует.')}
+ ${P('',T([['№'],['Поручение'],['Исполнитель'],['Срок'],['Статус']],[['П-12','Заказать Tangiers и Darkside до пятницы','Артём','12.12',chip('в работе','vio')],['П-11','Починить шторку в алькове А2','Ольга','11.12',chip('просрочено','bad')],['П-10','Обучить Марка забивке на грейпфруте','Артём','14.12',chip('в работе','vio')],['П-9','Разместить афишу Нового года в группе','Алина','10.12',chip('выполнено','ok')]]))}`;
+
+R.finance=()=>`${H('Финансы','Выручка собирается из кассы автоматически — по точкам, юрлицам и категориям.')}
+ <div class="g c4">${K('Выручка сегодня',rub(84350),'<span class="up">▲ 12%</span>','wallet')}${K('Заказов',43,'','receipt')}${K('Гостей',96,'','users')}${K('За месяц',rub(2484000),'<span class="up">▲ 8%</span> к ноябрю','calendar')}</div>
+ <div class="g c21" style="margin-top:14px">${P('Выручка за 30 дней, тыс. ₽','<div class="fig" id="rev"></div>','trending-up')}${P('Способы оплаты',hbars([['Карта',58],['СБП',19],['Наличные',17],['Депозит',6]],v=>v+'%'),'credit-card')}</div>
+ <div class="g c2" style="margin-top:14px">${P('Выручка по часам, тыс. ₽','<div class="fig" id="hrs" style="height:210px"></div>','clock')}${P('Топ позиций за неделю',T([['Позиция'],['Шт','n'],['Выручка','n']],[['Кальян 3 категория','121',rub(139150)],['Кальян 1 категория','148',rub(88800)],['Кальян 2 категория','96',rub(76800)],['Кальян 4 категория','37',rub(46250)],['Замена чаши','64',rub(37760)],['Фирменный чай Пумба','88',rub(22000)],['Домашний лимонад','33',rub(11550)]]),'trophy')}</div>`;
+R.finance.after=()=>{lineChart($('#rev'),REV30);colChart($('#hrs'),HOURS.map(h=>[h[0]+'',h[1]]))};
+R['finance-revenue']=()=>`${H('Выручка','По дням, с разбивкой по юрлицам и способам оплаты.')}${P('',T([['День'],['ООО (бар, чай)','n'],['ИП (кальяны)','n'],['Безнал','n'],['Наличные','n'],['Итого','n']],REV30.slice(-10).reverse().map((v,i)=>{const d=new Date(Date.now()-i*864e5);const t=v*1000;return [d.toLocaleDateString('ru-RU',{day:'numeric',month:'short',weekday:'short'}),rub(Math.round(t*.36)),rub(Math.round(t*.64)),rub(Math.round(t*.83)),rub(Math.round(t*.17)),'<b>'+rub(t)+'</b>']})))}`;
+R['finance-margin']=()=>`${H('Маржинальность','Себестоимость по техкартам против цены продажи.')}${P('',T([['Позиция'],['Цена','n'],['Себестоимость','n'],['Маржа','n'],['']],[['Кальян 1 категория',rub(600),rub(98),'84%',chip('высокая','ok')],['Кальян 2 категория',rub(800),rub(121),'85%',chip('высокая','ok')],['Кальян 3 категория',rub(1150),rub(165),'86%',chip('высокая','ok')],['Кальян 4 категория',rub(1250),rub(222),'82%',chip('высокая','ok')],['Чаша ананас',rub(400),rub(170),'58%',chip('средняя','wa')],['Фирменный чай Пумба',rub(250),rub(38),'85%',chip('высокая','ok')],['Абрау-Дюрсо',rub(1200),rub(610),'49%',chip('низкая','bad')]]))}`;
+R['finance-expenses']=()=>`${H('Текущие расходы','Все расходы точки с документами и статьями.')}${P('',T([['Дата'],['Статья'],['Контрагент'],['Сумма','n'],['Документ']],[['10.12','Табак','Поставщик табака',rub(48200),chip('накладная','ok')],['09.12','Угли','Поставщик углей',rub(12600),chip('накладная','ok')],['08.12','Аренда','Арендодатель',rub(380000),chip('счёт','ok')],['07.12','Хозтовары','Розница',rub(3400),chip('чек','wa')],['05.12','Ремонт PS4','Сервис',rub(4500),chip('акт','ok')]]))}`;
+R['finance-shifts']=()=>`${H('Кассовые смены','Открытие и закрытие смен по ККТ, сверка с чеками.')}${P('',T([['Смена'],['Открыл'],['Закрыл'],['Чеков','n'],['Сумма','n'],['Сверка']],[['№ 412','Ольга 15:30','—','43',rub(84350),chip('открыта','vio')],['№ 411','Ольга 15:28','Ольга 03:12','61',rub(99210),chip('сходится','ok')],['№ 410','Игорь 15:35','Игорь 03:20','52',rub(66140),chip('−1 200 ₽ → №40','wa')]]))}`;
+
+R.hr=()=>`${H('Сотрудники','Карточки, роли, доступы, архив уволенных.')}${P('<span class="r"><button class="btn sm" onclick="toast(\'Форма нового сотрудника\')">'+ic('user-plus')+'Добавить</button></span>',T([['Сотрудник'],['Роль'],['Телефон'],['Сегодня']],STAFF.map(s=>[s.n,s.r,s.ph,chip(s.st,s.st==='на смене'?'ok':s.st==='опоздала'?'wa':'gr')])))}`;
+R['hr-schedule']=()=>{const d=['пн','вт','ср','чт','пт','сб','вс'];const pat=['1110011','1101101','0111011','0011111','1100111','1111000','0001111'];
+ return `${H('График','Смены на неделю. Сотрудник получает напоминание о смене в Telegram.')}${P('',`<div class="tw"><div class="wk" style="min-width:560px"><div class="hd nm"></div>${d.map(x=>`<div class="hd">${x}</div>`).join('')}${STAFF.map((s,i)=>`<div class="nm">${s.n.split(' ')[0]}</div>${pat[i].split('').map((c,j)=>c==='1'?`<div class="sh">${j>4?'13–06':'16–03'}</div>`:`<div class="of">—</div>`).join('')}`).join('')}</div></div>`)}`};
+R['hr-kiosk']=()=>`${H('Терминал смен','Планшет у бара: сотрудник отмечает приход и уход — с временем и точкой.')}<div class="g c3">${STAFF.slice(0,6).map(s=>P('',`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>${s.n}</b><div class="note" style="margin:2px 0 0">${s.r}</div></div><span class="ava">${s.n.split(' ').map(x=>x[0]).join('')}</span></div><div class="row" style="margin-top:14px">${s.in==='—'?`<button class="btn" onclick="toast('${s.n.split(' ')[0]}: приход отмечен в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}))">${ic('log-in')}Пришёл</button>`:`${chip('на смене с '+s.in,'ok')}<button class="btn gh sm" onclick="toast('Уход отмечен')">Ушёл</button>`}</div>`)).join('')}</div>`;
+R['hr-payroll']=()=>`${H('Зарплата','Начисления за декабрь. Кальянщикам — по журналу кальянов: ставка за смену + за каждый кальян.')}${P('',T([['Сотрудник'],['Роль'],['Часы','n'],['Кальянов','n'],['Штрафы','n'],['К выплате','n']],STAFF.map(s=>[s.n,s.r,s.h,s.hk||'—',s.n.startsWith('Ольга')?rub(-500):'—','<b>'+rub(s.pay)+'</b>'])))}<p class="note">Ставки и суммы условные. Схема настраивается в «Схемах оплаты».</p>`;
+R['hr-schemes']=()=>`${H('Схемы оплаты','Своя схема на каждую роль.')}${P('',T([['Роль'],['За смену','n'],['За кальян','n'],['Процент']],[['Главный кальянщик',rub(2000),rub(80),'1% от кальянной выручки'],['Кальянщик',rub(1500),rub(90),'—'],['Помощник кальянщика',rub(1200),rub(40),'—'],['Хостес / бар',rub(2800),'—','3% от бара'],['Управляющий','оклад','—','2% от прибыли']]))}`;
+R['hr-penalties']=()=>`${H('Штрафы и премии','С причиной и автором. Штрафы из штаба контроля попадают сюда сами.')}${P('',T([['Дата'],['Сотрудник'],['Тип'],['Причина'],['Сумма','n']],[['10.12','Кира Лебедева',chip('опоздание','wa'),'+7 мин — снимается по правилу «до часа»',chip('снят','gr')],['08.12','Ольга Миронова',chip('штраф','bad'),'Штаб №39: нет отчёта закрытия кассы',rub(500)],['07.12','Артём Волков',chip('премия','ok'),'Лучший мастер недели',rub(2000)]]))}`;
+
+R.stock=()=>`${H('Остатки','Остаток считается по продажам и техкартам. Когда пора заказывать, видно заранее.')}${P('',T([['Позиция'],['Кат.'],['Остаток','n'],['Расход/день','n'],['Хватит','n'],['Стоимость','n'],['']],STOCK.map(s=>{const d=Math.floor(s.l/s.u),u=s.un||'г';return [s.b,s.c||'—',s.l+' '+u,s.u+' '+u,d+' дн.',rub(Math.round(s.l*s.pr)),chip(d<8?'заказать':d<14?'скоро':'норма',d<8?'bad':d<14?'wa':'ok')]})))}`;
+R['stock-docs']=()=>`${H('Списания и перемещения','Без подтверждения старшего остаток не меняется.')}${P('',`<div class="feed">${[['Списание: Darkside 25 г','«просыпали при забивке» · Денис · 22:14',1],['Списание: угли 0,5 кг','«отсырели» · Марк · 19:02',1],['Перемещение: Tangiers 100 г','бар → кальянная · Артём · 10.12',0]].map(x=>`<div><span class="dot ${x[2]?'wa':'ok'}">${ic(x[2]?'clock':'check')}</span><div style="flex:1"><div class="t">${x[0]}</div><div class="s">${x[1]}</div></div>${x[2]?`<button class="btn sm" onclick="confirmDoc(this)">Подтвердить</button>`:chip('подтверждено','ok')}</div>`).join('')}</div>`)}`;
+window.confirmDoc=b=>{b.outerHTML=chip('подтверждено','ok');toast('Подтверждено, остаток обновлён')};
+R['stock-tech']=()=>`${H('Техкарты','Нормы на каждую позицию — из них считаются себестоимость и расход.')}${P('Кальян 3 категории',T([['Компонент'],['Норма','n'],['Себестоимость','n']],[['Табак (Darkside / Северный / Enigma…)','18 г',rub(126)],['Угли кокосовые','3 шт',rub(24)],['Калауд, мундштук','1',rub(15)],['<b>Итого</b>','','<b>'+rub(165)+'</b>']]))}`;
+
+let cart=[['Кальян 2 категория',800],['Фирменный чай Пумба',250]],posTab='Кальяны';
+const POSM={'Кальяны':HOOKAH.map(h=>[h.c,h.p]),'Добавки':ADD,'Чай':TEA,'Бар':BAR,'Кухня':FOOD};
+R.pos=()=>`${H('Терминал','Касса с меню Pumba. Заказ сразу уходит в свой цех.')}<div class="pos">${P('',`<div class="tabs">${Object.keys(POSM).map(k=>`<button class="${k===posTab?'on':''}" onclick="setPos('${k}')">${k}</button>`).join('')}</div><div class="mg">${POSM[posTab].map(h=>`<button class="mi" onclick="addPos('${h[0]}',${h[1]})"><b>${h[0]}</b><span>${rub(h[1])}</span></button>`).join('')}</div>`)}${P('Стол Л2 · 2 гостя',`<div id="cart"></div><div class="row" style="margin-top:14px"><button class="btn" onclick="sendCart()">${ic('send')}В цех</button><button class="btn gh" onclick="toast('Чек пробит')">Оплата</button></div>`)}</div>`;
+window.setPos=k=>{posTab=k;render()};
+window.addPos=(n,p)=>{cart.push([n,p]);drawCart()};
+window.sendCart=()=>{toast('Заказ отправлен по цехам');cart=[];drawCart()};
+function drawCart(){const e=$('#cart');if(!e)return;e.innerHTML=cart.length?T([['Позиция'],['Цена','n']],cart.map(c=>[c[0],rub(c[1])]).concat([['<b>Итого</b>','<b>'+rub(cart.reduce((a,c)=>a+c[1],0))+'</b>']])):'<p class="lead">Добавьте позиции из меню</p>'}
+R.pos.after=drawCart;
+let station='Кальян';
+R.kds=()=>{const items=Object.entries(S).sort((a,b)=>(b[1].wait?1:0)-(a[1].wait?1:0));
+ const bar=[['Л1','Фирменный чай Пумба ×2',4],['PS','Krusovice ×3, лимонад',2]],kit=[['А1','Пицца, фисташки',9]];
+ return `${H('Цеха','Заказы с терминала расходятся по цехам: кальян, бар, кухня. Кнопка «Угли» — отметка для таймера и зарплаты мастера.')}<div class="tabs">${['Кальян','Бар','Кухня'].map(s=>`<button class="${s===station?'on':''}" onclick="setSt('${s}')">${s}</button>`).join('')}</div>
+ <div class="kds">${station==='Кальян'?items.map(([id,s])=>{const late=s.wait?mn(s.t0)>5:mn(s.co)>25;return `<div class="tk ${late?'late':''}"><div class="h"><span>Стол ${id}</span><span>${s.wait?'новый · '+mn(s.t0)+' мин':'в работе '+mn(s.t0)+' мин'}</span></div><h4>${s.hk}</h4>${chip(s.cat+' категория · '+rub(HOOKAH[s.cat-1].p),'vio')}<p class="note">Мастер: ${s.ms} · ${s.wait?'ещё не подан':'угли '+mn(s.co)+' мин назад · замен '+s.cn}</p><div class="row">${s.wait?`<button class="btn sm" onclick="serve('${id}')">Подан</button>`:`<button class="btn sm" onclick="coal('${id}')">${ic('flame')}Угли</button><button class="btn gh sm" onclick="bowl('${id}')">Чаша</button>`}</div></div>`}).join(''):(station==='Бар'?bar:kit).map(b=>`<div class="tk ${station==='Бар'?'bar':'kit'}"><div class="h"><span>Стол ${b[0]}</span><span>${b[2]} мин</span></div><h4>${b[1]}</h4><button class="btn sm" onclick="this.closest('.tk').remove();toast('Готово')">Готово</button></div>`).join('')}</div>`};
+window.setSt=s=>{station=s;render()};
+R['pos-receipts']=()=>`${H('Чеки','Все чеки с фискальными данными, возвраты отдельно.')}${P('',T([['Время'],['Стол'],['Состав'],['Оплата'],['Сумма','n']],[['22:41','Л4','Кальян 2 кат., чай ×2','карта',rub(1300)],['22:12','PS','Кальян 4 кат., Dokha, пиво ×3','СБП',rub(1990)],['21:58','А2','Кальян 1 кат., лимонад','наличные',rub(950)],['21:30','Л2',chip('возврат','bad')+' Чаша ананас','карта',rub(-400)]]))}`;
+
+R.hall=()=>`${H('Схема зала','Живая схема Pumba: кто сидит, какой кальян, когда меняли угли. Красным — угли не меняли больше 25 минут или гость ждёт кальян. Нажмите на стол.')}${hallHTML(false)}`;
+R.hall.after=bindHall;
+R['hall-res']=()=>`${H('Бронирования','Онлайн-бронь с сайта и из соцсетей, сверка с открытыми столами.')}${P('<span class="r"><button class="btn sm" onclick="toast(\'Новая бронь\')">'+ic('plus')+'Бронь</button></span>',T([['Время'],['Гость'],['Гостей','n'],['Зона'],['Депозит','n'],['Статус']],[['20:00','Михаил','4','PS',rub(3000),chip('подтверждена','ok')],['21:30','Анна','2','Альков А2','—',chip('подтверждена','ok')],['22:00','День рождения','8','Лаунж Л4+Л5',rub(5600),chip('предоплата','vio')],['23:30','Илья','3','Лаунж','—',chip('ожидает','wa')]]))}`;
+
+R.menu=()=>`${H('Кальянная карта','Позиции из меню Pumba. У каждой — техкарта, ставка мастера и стоп-лист.')}<div class="g c2">${P('Кальяны',T([['Категория'],['Табаки'],['Цена','n']],HOOKAH.map(h=>[h.c,`<span style="color:var(--muted)">${h.b}</span>`,rub(h.p)])),'flame')}${P('Добавки',T([['Позиция'],['Цена','n']],ADD.map(a=>[a[0],rub(a[1])])),'plus-circle')}</div>`;
+R['menu-bar']=()=>`${H('Бар, чай, кухня','Из опубликованного меню Pumba.')}<div class="g c3">${P('Чайная карта',T([['Позиция'],['Цена','n']],TEA.map(a=>[a[0],rub(a[1])])),'coffee')}${P('Бар',T([['Позиция'],['Цена','n']],BAR.map(a=>[a[0],rub(a[1])])),'wine')}${P('Кухня и десерты',T([['Позиция'],['Цена','n']],FOOD.map(a=>[a[0],rub(a[1])])),'pizza')}</div>`;
+
+R.guests=()=>`${H('Гости','Одна база: визиты, чеки, любимый табак и зона.')}<div class="g c4">${K('В базе','2 418','','users')}${K('Постоянных','386','4+ визита','repeat')}${K('Именинники недели','14','−20% — рассылка готова','cake')}${K('Не были 30 дней','212','сегмент для возврата','user-x')}</div><div style="margin-top:14px">${P('',T([['Гость'],['Визитов','n'],['Средний чек','n'],['Любимое'],['Уровень']],[['Михаил К.','23',rub(2450),'Tangiers, PS-зона',chip('Gold','vio')],['Анна С.','11',rub(1650),'Северный, альков',chip('Silver','gr')],['Илья Р.','7',rub(1380),'Al Fakher, лаунж',chip('Silver','gr')]]))}</div>`;
+R['cdp-camp']=()=>`${H('Кампании','Рассылки по сегментам в SMS и Telegram, автоматические триггеры.')}${P('',T([['Кампания'],['Сегмент'],['Канал'],['Статус']],[['«Бизнес-перекур»: кальян 800 ₽ до 17:00','Были днём','Telegram',chip('идёт','ok')],['Именинникам −20%','ДР через 7 дней','SMS',chip('авто','ok')],['Новый год: депозит 700 ₽ с гостя','Все постоянные','Telegram',chip('черновик','wa')],['Вернуть гостя: чаша в подарок','Не были 30 дней','SMS',chip('на согласовании','vio')]]))}`;
+
+const revFeed=()=>P('Лента отзывов',`<div class="feed">${REVIEWS.map(r=>`<div><span class="dot vio" style="font-size:11px;font-weight:600">${r.s.slice(0,2)}</span><div style="flex:1"><div class="row"><span style="color:var(--amber)">${'★'.repeat(r.r)}<span style="color:var(--dim)">${'★'.repeat(5-r.r)}</span></span>${chip(r.ss,r.st)}<span class="s" style="margin:0">${r.s} · ${r.a}</span></div><div class="t" style="margin-top:4px">${r.t}</div>${r.r<4?`<button class="btn sm" style="margin-top:8px" onclick="aiR()">${ic('sparkles')}Ответ ИИ</button>`:''}</div></div>`).join('')}</div><p class="note">Тексты отзывов в демо условные.</p>`,'star');
+R.rep=()=>`${H('Репутация','Отзывы с Яндекса, 2ГИС и Google в одной ленте, ответы с помощью ИИ.')}<div class="g c4">${K('Средний рейтинг','4.8','<span class="up">▲ 0.1</span> за квартал','star')}${K('Отзывов за месяц','27','','message-square')}${K('Без ответа','1','','clock')}${K('Негатив','2','темы: угли, шум','frown')}</div><div style="margin-top:14px">${revFeed()}</div>`;
+R['rep-reviews']=()=>`${H('Отзывы','Каждый отзыв — с черновиком ответа в тоне заведения.')}${revFeed()}`;
+window.aiR=()=>modal(`<h3>${ic('sparkles')}Черновик ответа</h3><p style="margin:0 0 14px;line-height:1.6">Спасибо, что написали! Нам жаль, что в пятницу пришлось ждать замену углей. Мы включили в зале таймер углей — теперь мастер видит каждый стол, где пора менять. Будем рады видеть вас снова: в следующий визит замену чаши сделаем за наш счёт.</p><div class="row"><button class="btn" onclick="closeM();toast('Ответ опубликован на 2ГИС')">Опубликовать</button><button class="btn gh" onclick="closeM()">Править</button></div>`);
+
+const cl=(items,done)=>items.map((c,i)=>`<label class="row" style="padding:7px 0;border-bottom:1px solid var(--edge);flex-wrap:nowrap"><input type="checkbox" ${done.includes(i)?'checked':''}> ${c}</label>`).join('');
+R.check=()=>`${H('Мои чек-листы','Открытие, закрытие, уборка — по ролям, с фото и временем.')}<div class="g c2">${P('Открытие смены · Алина',cl(['Колбы вымыты и просушены','Угли разогреты','Табак разложен по категориям','Пульты PS4 заряжены','Шторки в альковах проверены','Музыка и свет — вечерний режим'],[0,1,2,4]),'sunrise')}${P('Закрытие смены',cl(['Отчёт по кальянам в чат','Закрытие кассовой смены','Колбы и шланги промыты','Остатки табака закрыты'],[]),'moon')}</div>`;
+R.school=()=>`${H('Онлайн-школа','Стандарты Pumba: забивка, подача, сервис. Тесты и аттестации.')}<div class="g c3">${[['Забивка по категориям','8 уроков',100],['Фруктовые чаши','4 урока',75],['Сервис в лаунже','6 уроков',50],['Безопасность углей','3 урока',100],['Касса и чеки','5 уроков',60],['Работа со штабом','2 урока',0]].map(c=>P(c[0],`<p class="note" style="margin:0 0 10px">${c[1]}</p><div class="meter"><i style="width:${c[2]}%"></i></div><p class="note">Пройдено командой: ${c[2]}%</p>`,'book-open')).join('')}</div>`;
+R.cams=()=>`${H('Камеры','Видео из зала прямо в ERP. ИИ отмечает нарушения.')}<div class="g c3">${['Вход','Лаунж','PS-зона','Бар','Кальянная','Альковы (коридор)'].map(c=>`<div class="cam"><svg viewBox="0 0 160 90" preserveAspectRatio="none"><path d="M0 70 L40 52 L80 60 L120 40 L160 50 L160 90 L0 90Z" fill="#9a5cf022"/><circle cx="120" cy="22" r="10" fill="#d04fc022"/></svg><i></i><span>${c} · live</span></div>`).join('')}</div>`;
+R['cams-events']=()=>`${H('События ИИ','Кадр, время, отметка «принято» или «ложное срабатывание».')}${P('',T([['Время'],['Камера'],['Событие'],['']],[['21:14','Бар','Телефон в руках 6 мин',`<button class="btn gh sm" onclick="toast('Принято')">Принято</button>`],['20:02','Кальянная','Нет сотрудника у угольной печи 12 мин',`<button class="btn gh sm" onclick="toast('Принято')">Принято</button>`],['18:47','Вход','Гость без встречи хостес 3 мин',chip('ложное','gr')]]))}`;
+R.chat=()=>`${H('Мессенджер','Свой мессенджер ERP: чаты точки, смены, отчёты. Штаб контроля пишет сюда же.')}<section class="p chat"><div class="ls">${['Pumba · общий','Кальянная','Отчёты смены','Штаб контроля','Ольга Миронова'].map((c,i)=>`<div class="${i===2?'on':''}">${c}</div>`).join('')}</div><div class="ms"><div class="bub"><small>Артём · 03:05</small>ОТЧЁТ ПО КАЛЬЯНАМ 10.12<br>1 кат — 12<br>2 кат — 9<br>3 кат — 10<br>4 кат — 3<br>Итого 34</div><div class="bub"><small>Штаб контроля · 09:00</small>№41. В отчёте 34 кальяна, в кассе 31. Объясните разницу или внесите в кассу, ответ до 14:00.</div><div class="bub me"><small>Артём · 11:20</small>3 кальяна были на ДР за депозит, внёс в кассу</div><div class="bub"><small>Штаб контроля · 11:21</small>Принято. Перепроверю данные утром и закрою вопрос.</div></div></section>`;
+R.ai=()=>`${H('ИИ-ассистент','Вопросы к данным ERP обычным языком.')}<section class="p" style="max-width:820px"><div class="ms" style="padding:0"><div class="bub me"><small>Вы</small>Почему в среду кальянов меньше, чем в понедельник?</div><div class="bub" style="max-width:90%"><small>ИИ-ассистент</small>В среду 58 кальянов против 62 в понедельник. Разница — в дневных часах: «Бизнес-перекур» до 17:00 продал 4 кальяна против 9, вечер одинаковый. Предлагаю запустить рассылку «Бизнес-перекура» гостям, которые были днём (74 человека).</div></div><div class="row" style="margin-top:14px;flex-wrap:nowrap"><div class="search" style="margin:0;flex:1;width:auto">Спросите о выручке, сменах, табаке…</div><button class="btn" aria-label="Отправить">${ic('send')}</button></div></section>`;
+R.tasks=()=>R['shtab-tasks']().replace('<h1>Поручения</h1>','<h1>Задачи</h1>');
+R['sec-audit']=()=>`${H('История изменений','Кто, что, когда и где — по каждому важному действию.')}${P('',T([['Время'],['Кто'],['Действие'],['Объект']],[['22:41','Ольга Миронова','Изменила цену','Чаша ананас 350 → 400 ₽'],['21:30','Алина Кравец','Возврат','Чек №1188, 400 ₽'],['19:02','Марк Соколов','Создал списание','Угли 0,5 кг'],['15:52','Артём Волков','Отметил приход','Терминал смен']]))}`;
+
+const GENERIC={'finance-reports':['Отчёты','P&L точки, отчёт по кальянам, кассовые отчёты — выгрузка в Excel.'],'finance-kkt':['Устройства ККТ','Кассовые аппараты точки, статус ОФД и фискального накопителя.'],utilities:['Коммуналка','Счётчики, счета и тарифы: свет, вода, вентиляция.'],'stock-suppliers':['Поставщики','Табак, угли, бар — история цен и условий.'],'stock-purchases':['Закупки','Заявки поставщикам по остаткам.'],'stock-invoices':['Накладные','Накладные поставщиков из ЭДО без ручного ввода.'],'pos-mobile':['Мобильный официант','Заказ с телефона у стола, до 30 гостей на стол.'],'pos-online':['Онлайн-заказы','Предзаказ кальяна к брони.'],'pos-shifts':['Смены ККТ','Открытие и закрытие фискальных смен.'],'hall-wait':['Лист ожидания','Гости, которые ждут освобождения зоны.'],'hall-stats':['Аналитика зала','Загрузка зон по часам, оборачиваемость столов.'],'loyalty-cards':['Карты и уровни','Silver / Gold / Black, скидки по уровню.'],'cdp-seg':['Сегменты','«Не был 30 дней», «Только PS-зона», «Ночные гости».'],'rep-templates':['Шаблоны ответов','Готовые ответы в тоне Pumba.'],'check-insp':['Проверки','Проверки точки управляющим с баллами.'],'check-tpl':['Шаблоны','Конструктор чек-листов.'],'school-att':['Аттестации','Допуск мастера к 3–4 категории после аттестации.'],docs:['Документы','Договоры и акты — открываются и правятся в браузере.'],'sec-export':['Выгрузки и скачивания','Кто и что выгружал из системы.'],'sec-vault':['База паролей','Пароли заведения под двухфакторной защитой.'],'sec-access':['Доступы','Роли и права: каждый видит только своё.'],'set-venue':['Заведение','Pumba Lounge · Итальянская, 14/16 · пн–пт 16:00–03:00, сб–вс 13:00–06:00.'],'set-legal':['Юрлица','ООО для бара и ИП для кальянов — разные кассы, одна система.'],'set-int':['Интеграции','QuickResto / iiko, Restoplace, банк, ЭДО, Яндекс, 2ГИС, Telegram.']};
+Object.entries(GENERIC).forEach(([k,[t,l]])=>{R[k]=()=>`${H(t,l)}${P('',`<div class="row" style="gap:14px;flex-wrap:nowrap"><span class="dot vio" style="width:46px;height:46px">${ic('layers')}</span><div><b>Модуль есть в ERP</b><div class="note" style="margin:2px 0 0">В демо показан коротко. На встрече откроем его на живых данных.</div></div></div>`)}`});
+
+// ================= НАВИГАЦИЯ =================
+const flat={};NAV.forEach(g=>{if(g.r)flat[g.r]=[g.l];(g.items||[]).forEach(([l,r])=>flat[r]=[g.l,l])});
+const cur=()=>{const h=location.hash.slice(1);return R[h]?h:'home'};
+function drawNav(c){$('#nav').innerHTML=NAV.map((g,gi)=>{
+ if(g.r)return `<div class="grp"><button class="lnk ${g.r===c?'on':''}" onclick="go('${g.r}')">${ic(g.i)}${g.l}</button></div>`;
+ const open=g.open!==undefined?g.open:g.items.some(x=>x[1]===c);
+ return `<div class="grp ${open?'open':''} ${g.hot?'hot':''}"><button onclick="tg(${gi})">${ic(g.i)}${g.l}${g.cnt?`<span class="cnt">${g.cnt}</span>`:''}${ic('chevron-right','ico chev')}</button><div class="items">${g.items.map(([l,r])=>`<button class="lnk ${r===c?'on':''}" onclick="go('${r}')">${l}</button>`).join('')}</div></div>`}).join('');icons()}
+window.tg=i=>{const g=NAV[i];g.open=!(g.open!==undefined?g.open:g.items.some(x=>x[1]===cur()));drawNav(cur())};
+window.go=r=>{NAV.forEach(g=>delete g.open);if(location.hash.slice(1)===r)render();else location.hash=r;$('#side').classList.remove('open')};
+function render(){OBS.splice(0).forEach(o=>o.disconnect());const c=cur();const f=R[c];$('#main').innerHTML=f();if(f.after)f.after();drawNav(c);
+ const b=flat[c]||['Главная'];$('#crumb').innerHTML=b.length>1?`${b[0]} / <b>${b[1]}</b>`:`<b>${b[0]}</b>`;icons()}
+window.render=render;
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+$('#burger').onclick=()=>$('#side').classList.toggle('open');
+render();
+setInterval(()=>{const c=cur();if(['home','hall','kds'].includes(c)&&!$('#modal').classList.contains('on'))render()},30000);
+}
+</script>
+</body>
+</html>
